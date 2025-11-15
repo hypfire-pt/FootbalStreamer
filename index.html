@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FootballStream - Watch Historic Finals</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 50%, #6b21a8 100%);
+            min-height: 100vh;
+            color: white;
+        }
+
+        .nav {
+            background: linear-gradient(90deg, #1e3a8a 0%, #6b21a8 100%);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 40;
+        }
+
+        .nav-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 64px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .nav-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            background: none;
+            border: none;
+            color: #d1d5db;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1rem;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .page-title {
+            text-align: center;
+            font-size: 3rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+
+        .page-subtitle {
+            text-align: center;
+            color: #bfdbfe;
+            font-size: 1.125rem;
+            margin-bottom: 3rem;
+        }
+
+        .grid {
+            display: grid;
+            gap: 1.5rem;
+            grid-template-columns: 1fr;
+        }
+
+        @media (min-width: 768px) {
+            .grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 1rem;
+            padding: 2rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .card:hover {
+            transform: scale(1.05);
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .category-card {
+            padding: 2rem;
+        }
+
+        .category-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .category-title {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .category-desc {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .final-card {
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .final-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+        }
+
+        .final-year {
+            color: #fbbf24;
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+
+        .price-badge {
+            background: #10b981;
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: bold;
+        }
+
+        .match-summary {
+            background: rgba(59, 130, 246, 0.2);
+            border: 1px solid #60a5fa;
+            border-radius: 0.5rem;
+            padding: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .summary-label {
+            color: #bfdbfe;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .summary-text {
+            color: white;
+            font-size: 0.875rem;
+            line-height: 1.6;
+        }
+
+        .match-details {
+            margin-bottom: 1rem;
+        }
+
+        .winner {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: bold;
+            font-size: 1.125rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .score {
+            text-align: center;
+            color: #d1d5db;
+            font-weight: bold;
+            font-size: 1.25rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .runner {
+            color: #d1d5db;
+            font-size: 1.125rem;
+            padding-left: 1.75rem;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            border: none;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+            color: white;
+            margin-bottom: 0.5rem;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(90deg, #059669 0%, #047857 100%);
+            transform: scale(1.02);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(90deg, #3b82f6 0%, #7c3aed 100%);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: linear-gradient(90deg, #2563eb 0%, #6d28d9 100%);
+            transform: scale(1.02);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            z-index: 50;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1e3a8a 0%, #6b21a8 100%);
+            border-radius: 1rem;
+            padding: 2rem;
+            max-width: 28rem;
+            width: 100%;
+            border: 2px solid #fbbf24;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 1.5rem;
+            padding: 0;
+            line-height: 1;
+        }
+
+        .close-btn:hover {
+            color: #d1d5db;
+        }
+
+        .modal-info {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .price-box {
+            background: rgba(16, 185, 129, 0.2);
+            border: 2px solid #10b981;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .price-label {
+            color: white;
+            font-size: 0.875rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .price-amount {
+            color: #34d399;
+            font-size: 2.5rem;
+            font-weight: bold;
+        }
+
+        .modal-note {
+            text-align: center;
+            color: #bfdbfe;
+            font-size: 0.75rem;
+            margin-top: 0.75rem;
+        }
+
+        .back-btn {
+            color: #bfdbfe;
+            background: none;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            font-size: 1rem;
+            transition: color 0.3s;
+        }
+
+        .back-btn:hover {
+            color: white;
+        }
+
+        .coming-soon {
+            text-align: center;
+            padding: 4rem 0;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        .pulse {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        @media (max-width: 767px) {
+            .nav-menu {
+                display: none;
+            }
+            
+            .page-title {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="nav">
+        <div class="nav-container">
+            <div class="logo" onclick="goToHome()">
+                <span>🏆</span>
+                <span>FootballStream</span>
+            </div>
+            <div class="nav-menu">
+                <button class="nav-btn active" onclick="goToPage('home')" id="nav-home">
+                    🏠 Home
+                </button>
+                <button class="nav-btn" onclick="goToPage('live')" id="nav-live">
+                    📅 Live Games
+                </button>
+                <button class="nav-btn" onclick="goToPage('finals')" id="nav-finals">
+                    🎬 Finals
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div id="page-home">
+            <h1 class="page-title">Welcome to FootballStream</h1>
+            <p class="page-subtitle">Watch live games and relive historic Champions League finals</p>
+
+            <div class="grid">
+                <div class="card" onclick="goToPage('live')" style="background: linear-gradient(135deg, #dc2626 0%, #ea580c 100%);">
+                    <div style="font-size: 4rem; margin-bottom: 1rem;">📅</div>
+                    <h2 style="font-size: 2rem; font-weight: bold; margin-bottom: 0.5rem;">Live Games</h2>
+                    <p style="color: rgba(255, 255, 255, 0.9);">Watch current games from the world's top leagues</p>
+                </div>
+
+                <div class="card" onclick="goToPage('finals')" style="background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);">
+                    <div style="font-size: 4rem; margin-bottom: 1rem;">🏆</div>
+                    <h2 style="font-size: 2rem; font-weight: bold; margin-bottom: 0.5rem;">Finals</h2>
+                    <p style="color: rgba(255, 255, 255, 0.9);">Relive the greatest finals • €0.99 per game</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="page-live" class="hidden">
+            <h1 class="page-title">Live Games</h1>
+            <div class="grid">
+                <div class="final-card card">
+                    <div class="final-header">
+                        <div class="pulse" style="background: #ef4444; color: white; padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.875rem; font-weight: bold;">Live</div>
+                        <div style="color: #bfdbfe;">La Liga</div>
+                    </div>
+                    <div style="text-align: center; margin-bottom: 1rem;">
+                        <div style="color: white; font-weight: bold; font-size: 2rem; margin-bottom: 0.5rem;">Barcelona</div>
+                        <div style="color: #9ca3af; font-size: 1.25rem;">vs</div>
+                        <div style="color: white; font-weight: bold; font-size: 2rem; margin-top: 0.5rem;">Real Madrid</div>
+                    </div>
+                    <button class="btn btn-primary">▶️ Watch Live</button>
+                </div>
+
+                <div class="final-card card">
+                    <div class="final-header">
+                        <div style="background: #ef4444; color: white; padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.875rem; font-weight: bold;">20:00</div>
+                        <div style="color: #bfdbfe;">Premier League</div>
+                    </div>
+                    <div style="text-align: center; margin-bottom: 1rem;">
+                        <div style="color: white; font-weight: bold; font-size: 2rem; margin-bottom: 0.5rem;">Liverpool</div>
+                        <div style="color: #9ca3af; font-size: 1.25rem;">vs</div>
+                        <div style="color: white; font-weight: bold; font-size: 2rem; margin-top: 0.5rem;">Manchester City</div>
+                    </div>
+                    <button class="btn btn-primary">▶️ Watch Live</button>
+                </div>
+
+                <div class="final-card card">
+                    <div class="final-header">
+                        <div style="background: #ef4444; color: white; padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.875rem; font-weight: bold;">18:30</div>
+                        <div style="color: #bfdbfe;">Bundesliga</div>
+                    </div>
+                    <div style="text-align: center; margin-bottom: 1rem;">
+                        <div style="color: white; font-weight: bold; font-size: 2rem; margin-bottom: 0.5rem;">Bayern Munich</div>
+                        <div style="color: #9ca3af; font-size: 1.25rem;">vs</div>
+                        <div style="color: white; font-weight: bold; font-size: 2rem; margin-top: 0.5rem;">Borussia Dortmund</div>
+                    </div>
+                    <button class="btn btn-primary">▶️ Watch Live</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="page-finals-categories" class="hidden">
+            <h1 class="page-title">Finals</h1>
+            <p class="page-subtitle">Choose a competition to watch historic finals</p>
+
+            <div class="grid">
+                <div class="card category-card" onclick="showCategory('ucl')" style="background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);">
+                    <div class="category-icon">🏆</div>
+                    <h2 class="category-title">UEFA Champions League</h2>
+                    <p class="category-desc">Watch historic finals • €0.99 per game</p>
+                </div>
+
+                <div class="card category-card" onclick="showCategory('worldcup')" style="background: linear-gradient(135deg, #059669 0%, #2563eb 100%);">
+                    <div class="category-icon">🌍</div>
+                    <h2 class="category-title">FIFA World Cup</h2>
+                    <p class="category-desc">Watch historic finals • €0.99 per game</p>
+                </div>
+
+                <div class="card category-card" onclick="showCategory('euro')" style="background: linear-gradient(135deg, #dc2626 0%, #ea580c 100%);">
+                    <div class="category-icon">⚽</div>
+                    <h2 class="category-title">UEFA European Championship</h2>
+                    <p class="category-desc">Watch historic finals • €0.99 per game</p>
+                </div>
+
+                <div class="card category-card" onclick="showCategory('copaamerica')" style="background: linear-gradient(135deg, #ca8a04 0%, #dc2626 100%);">
+                    <div class="category-icon">🏅</div>
+                    <h2 class="category-title">Copa América</h2>
+                    <p class="category-desc">Watch historic finals • €0.99 per game</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="page-ucl-finals" class="hidden">
+            <button class="back-btn" onclick="backToCategories()">← Back to Categories</button>
+            
+            <div style="text-align: center; margin-bottom: 2rem;">
+                <div style="display: flex; align-items: center; justify-content: center; gap: 0.75rem; margin-bottom: 1rem;">
+                    <span style="font-size: 3rem;">🏆</span>
+                    <h1 class="page-title" style="margin: 0;">Champions League Finals</h1>
+                    <span style="font-size: 3rem;">🏆</span>
+                </div>
+                <p class="page-subtitle" style="margin: 0;">Relive the greatest finals in football history • €0.99 per game</p>
+            </div>
+
+            <div class="grid" id="finals-grid"></div>
+        </div>
+
+        <div id="page-coming-soon" class="hidden">
+            <button class="back-btn" onclick="backToCategories()">← Back to Categories</button>
+            <div class="coming-soon">
+                <h1 class="page-title">Coming Soon</h1>
+                <p class="page-subtitle">Finals from this competition will be available soon!</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="purchase-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Purchase Final</h2>
+                <button class="close-btn" onclick="closeModal()">×</button>
+            </div>
+
+            <div class="modal-info">
+                <div class="final-year" id="modal-year"></div>
+                <div class="match-summary" style="margin-top: 1rem;">
+                    <div class="summary-label">MATCH SUMMARY</div>
+                    <div class="summary-text" id="modal-highlights"></div>
+                </div>
+                <div style="margin-top: 1rem;">
+                    <div class="winner">
+                        <span>🏆</span>
+                        <span id="modal-winner"></span>
+                    </div>
+                    <div class="score" id="modal-score"></div>
+                    <div class="runner" id="modal-runner"></div>
+                </div>
+            </div>
+
+            <div class="price-box">
+                <div class="price-label">Full Game Price</div>
+                <div class="price-amount">€0.99</div>
+            </div>
+
+            <button class="btn btn-secondary" onclick="watchHighlights()" style="margin-bottom: 0.75rem;">
+                🎬 Watch Highlights (Free)
+            </button>
+
+            <button class="btn btn-primary" onclick="sendPurchaseEmail()">
+                ▶️ Purchase Full Game - €0.99
+            </button>
+            <p class="modal-note">Click to send email with your purchase request</p>
+        </div>
+    </div>
+
+    <script>
+        const finals = [
+            { year: 2024, winner: "Real Madrid", runner: "Borussia Dortmund", score: "2-0", highlights: "Carvajal and Vinicius Jr. scored in the second half to secure Real Madrid's 15th European Cup.", videoUrl: "https://www.youtube.com/results?search_query=real+madrid+borussia+dortmund+2024+champions+league+final+highlights" },
+            { year: 2023, winner: "Manchester City", runner: "Inter Milan", score: "1-0", highlights: "Rodri's second-half goal gave Manchester City their first Champions League title, completing the treble.", videoUrl: "https://www.youtube.com/results?search_query=manchester+city+inter+milan+2023+champions+league+final+highlights" },
+            { year: 2022, winner: "Real Madrid", runner: "Liverpool", score: "1-0", highlights: "Vinicius Jr. scored the only goal while Courtois made incredible saves to deny Liverpool.", videoUrl: "https://www.youtube.com/results?search_query=real+madrid+liverpool+2022+champions+league+final+highlights" },
+            { year: 2021, winner: "Chelsea", runner: "Manchester City", score: "1-0", highlights: "Kai Havertz's first-half goal secured Chelsea's second Champions League trophy.", videoUrl: "https://www.youtube.com/results?search_query=chelsea+manchester+city+2021+champions+league+final+highlights" },
+            { year: 2020, winner: "Bayern Munich", runner: "Paris Saint-Germain", score: "1-0", highlights: "Kingsley Coman's header gave Bayern their sixth European Cup in Lisbon.", videoUrl: "https://www.youtube.com/results?search_query=bayern+munich+psg+2020+champions+league+final+highlights" },
+            { year: 2019, winner: "Liverpool", runner: "Tottenham", score: "2-0", highlights: "Salah's penalty and Origi's goal gave Liverpool their sixth European title.", videoUrl: "https://www.youtube.com/results?search_query=liverpool+tottenham+2019+champions+league+final+highlights" },
+            { year: 2018, winner: "Real Madrid", runner: "Liverpool", score: "3-1", highlights: "Bale's spectacular bicycle kick and Benzema's goal secured Real's third consecutive title.", videoUrl: "https://www.youtube.com/results?search_query=real+madrid+liverpool+2018+champions+league+final+highlights" },
+            { year: 2017, winner: "Real Madrid", runner: "Juventus", score: "4-1", highlights: "Ronaldo's brace and goals from Casemiro and Asensio dominated the final in Cardiff.", videoUrl: "https://www.youtube.com/results?search_query=real+madrid+juventus+2017+champions+league+final+highlights" },
+            { year: 2016, winner: "Real Madrid", runner: "Atlético Madrid", score: "1-1 (5-3 pen)", highlights: "Ronaldo scored the decisive penalty after Ramos' goal forced extra time.", videoUrl: "https://www.youtube.com/results?search_query=real+madrid+atletico+madrid+2016+champions+league+final+highlights" },
+            { year: 2015, winner: "Barcelona", runner: "Juventus", score: "3-1", highlights: "Rakitic, Suarez and Neymar scored as Barcelona won their fifth European Cup in Berlin.", videoUrl: "https://www.youtube.com/results?search_query=barcelona+juventus+2015+champions+league+final+highlights" },
+        ];
+
+        let currentFinal = null;
+
+        function goToHome() {
+            hideAllPages();
+            document.getElementById('page-home').classList.remove('hidden');
+            updateActiveNav('home');
+        }
+
+        function goToPage(page) {
+            hideAllPages();
+            if (page === 'home') {
+                document.getElementById('page-home').classList.remove('hidden');
+            } else if (page === 'live') {
+                document.getElementById('page-live').classList.remove('hidden');
+            } else if (page === 'finals') {
+                document.getElementById('page-finals-categories').classList.remove('hidden');
+            }
+            updateActiveNav(page);
+        }
+
+        function showCategory(category) {
+            hideAllPages();
+            if (category === 'ucl') {
+                document.getElementById('page-ucl-finals').classList.remove('hidden');
+                renderFinals();
+            } else {
+                document.getElementById('page-coming-soon').classList.remove('hidden');
+            }
+        }
+
+        function backToCategories() {
+            hideAllPages();
+            document.getElementById('page-finals-categories').classList.remove('hidden');
+        }
+
+        function hideAllPages() {
+            document.getElementById('page-home').classList.add('hidden');
+            document.getElementById('page-live').classList.add('hidden');
+            document.getElementById('page-finals-categories').classList.add('hidden');
+            document.getElementById('page-ucl-finals').classList.add('hidden');
+            document.getElementById('page-coming-soon').classList.add('hidden');
+        }
+
+        function updateActiveNav(page) {
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            const navBtn = document.getElementById('nav-' + page);
+            if (navBtn) navBtn.classList.add('active');
+        }
+
+        function renderFinals() {
+            const grid = document.getElementById('finals-grid');
+            grid.innerHTML = '';
+
+            finals.forEach((final, index) => {
+                const card = document.createElement('div');
+                card.className = 'final-card card';
+                card.innerHTML = `
+                    <div class="final-header">
+                        <div class="final-year">${final.year}</div>
+                        <div class="price-badge">€0.99</div>
+                    </div>
+                    <div class="match-summary">
+                        <div class="summary-label">MATCH SUMMARY</div>
+                        <div class="summary-text">${final.highlights}</div>
+                    </div>
+                    <div class="match-details">
+                        <div class="winner">
+                            <span>🏆</span>
+                            <span>${final.winner}</span>
+                        </div>
+                        <div class="score">${final.score}</div>
+                        <div class="runner">${final.runner}</div>
+                    </div>
+                    <button class="btn btn-primary" onclick="openModalByIndex(${index})">
+                        ▶️ Purchase Full Game - €0.99
+                    </button>
+                    <button class="btn btn-secondary" onclick="window.open('${final.videoUrl}', '_blank')">
+                        🎬 Watch Highlights (Free)
+                    </button>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function openModalByIndex(index) {
+            currentFinal = finals[index];
+            document.getElementById('modal-year').textContent = currentFinal.year;
+            document.getElementById('modal-highlights').textContent = currentFinal.highlights;
+            document.getElementById('modal-winner').textContent = currentFinal.winner;
+            document.getElementById('modal-score').textContent = currentFinal.score;
+            document.getElementById('modal-runner').textContent = currentFinal.runner;
+            document.getElementById('purchase-modal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('purchase-modal').classList.remove('active');
+        }
+
+        function watchHighlights() {
+            if (currentFinal) {
+                window.open(currentFinal.videoUrl, '_blank');
+            }
+        }
+
+        function sendPurchaseEmail() {
+            if (currentFinal) {
+                // Special link for Bayern vs PSG 2020 final
+                if (currentFinal.year === 2020 && currentFinal.winner === "Bayern Munich" && currentFinal.runner === "Paris Saint-Germain") {
+                    window.open('https://www.youtube.com/watch?v=tsysEZ0h3cI', '_blank');
+                } else {
+                    const subject = `Purchase Request: ${currentFinal.year} Champions League Final`;
+                    const body = `I would like to purchase the full game:\n\n${currentFinal.year} UEFA Champions League Final\n${currentFinal.winner} vs ${currentFinal.runner}\nFinal Score: ${currentFinal.score}\n\nPrice: €0.99`;
+                    window.location.href = `mailto:sales@footballstream.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+                }
+            }
+        }
+
+        document.getElementById('purchase-modal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
